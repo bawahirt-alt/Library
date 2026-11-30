@@ -112,7 +112,7 @@ footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; display: flex
 .found { max-width: 900px; margin: 0 auto 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; font-size: 14px }
 .found b { color: var(--accent); font-weight: 500; font-size: 12px; display: block }
 .canvas-wrap { max-width: 900px; margin: 0 auto; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); border-radius: 4px; overflow: hidden; min-height: 200px; position: relative }
-canvas { display: block; width: 100%; height: auto }
+#pg { display: block; width: 100%; height: auto }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #5d6a66; font-size: 14px }
 .pagetext { max-width: 900px; margin: 12px auto 0; white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; overflow-wrap: anywhere }
 @media (max-width: 520px) { h1 { font-size: 26px } .bar .t { flex-basis: 100%; order: -1 } }
@@ -165,17 +165,14 @@ canvas { display: block; width: 100%; height: auto }
       <button class="btn" id="next" type="button" aria-label="Next page">›</button>
     </div>
     <button class="btn" id="mode" type="button">Text</button>
-    <button class="btn primary" id="dl" type="button">Download</button>
   </div>
   <div class="stage" id="stage">
     <div class="found" id="found" hidden></div>
-    <div class="canvas-wrap" id="cwrap"><canvas id="cv"></canvas><div class="loading" id="cload">Opening…</div></div>
+    <div class="canvas-wrap" id="cwrap"><img id="pg" alt="" hidden><div class="loading" id="cload">Loading page…</div></div>
     <div class="pagetext" id="ptext" dir="auto" hidden></div>
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -383,19 +380,21 @@ $("clear").addEventListener("click", () => { $("q").value = ""; state.q = ""; re
 $("author").addEventListener("change", e => { state.author = e.target.value; saveFilters(); render(); });
 $("kind").addEventListener("change", e => { state.kind = e.target.value; saveFilters(); render(); });
 
-/* Reader */
-const R = { d: null, page: 0, pdf: null, pq: null, textMode: false, token: 0 };
-const pdfCache = {}, pdfBytes = {};
-async function getPdf(d) {
-  if (!pdfCache[d.id]) pdfCache[d.id] = (async () => {
-    const data = await getBytes("pdf/" + d.id, d.v);
-    pdfBytes[d.id] = data.slice();
-    return pdfjsLib.getDocument({ data, isEvalSupported: false }).promise;
-  })();
-  try { return await pdfCache[d.id]; } catch (e) { delete pdfCache[d.id]; throw e; }
+/* Reader: each page is a small encrypted JPEG, loaded on demand */
+const R = { d: null, page: 0, pq: null, textMode: false, token: 0 };
+const pageCache = new Map();
+function pageUrl(d, p) {
+  const k = d.id + "/" + (p + 1);
+  if (!pageCache.has(k)) {
+    const pr = getBytes("pages/" + k, d.v).then(b => URL.createObjectURL(new Blob([b], { type: "image/jpeg" })));
+    pr.catch(() => pageCache.delete(k));
+    pageCache.set(k, pr);
+    if (pageCache.size > 40) { const [old, op] = pageCache.entries().next().value; pageCache.delete(old); op.then(u => URL.revokeObjectURL(u), () => {}); }
+  }
+  return pageCache.get(k);
 }
 function openReader(d, page, pq) {
-  Object.assign(R, { d, page, pq: pq || null, pdf: null });
+  Object.assign(R, { d, page, pq: pq || null });
   $("rtitle").textContent = d.title;
   $("ptotal").textContent = "/ " + d.pages;
   $("reader").hidden = false; document.body.style.overflow = "hidden";
@@ -405,7 +404,7 @@ function closeReader() { $("reader").hidden = true; document.body.style.overflow
 async function showPage() {
   const d = R.d, p = R.page, tok = ++R.token;
   $("pnum").value = p + 1; $("prev").disabled = p <= 0; $("next").disabled = p >= d.pages - 1;
-  $("mode").textContent = R.textMode ? "Page" : "Text"; 
+  $("mode").textContent = R.textMode ? "Page" : "Text";
   const txt = (TEXT[d.id] || [])[p] || "";
   const f = $("found"); f.textContent = "";
   if (R.pq && txt && R.pq.all.some(t => (NTEXT[d.id][p] || "").includes(t))) {
@@ -417,21 +416,18 @@ async function showPage() {
   $("ptext").classList.toggle("ar-text", isAr(txt));
   $("stage").scrollTop = 0;
   if (R.textMode) return;
-  $("cload").hidden = false; $("cload").textContent = "Opening…";
+  const img = $("pg");
+  img.hidden = true; $("cload").hidden = false; $("cload").textContent = "Loading page…";
   try {
-    const pdf = await getPdf(d); if (tok !== R.token) return;
-    const page = await pdf.getPage(p + 1); if (tok !== R.token) return;
-    const cv = $("cv"), w = $("cwrap").clientWidth || 600;
-    const base = page.getViewport({ scale: 1 });
-    const scale = (w / base.width) * Math.min(window.devicePixelRatio || 1, 2.5);
-    const vp = page.getViewport({ scale });
-    cv.width = vp.width; cv.height = vp.height;
-    await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
-    if (tok === R.token) $("cload").hidden = true;
+    const url = await pageUrl(d, p); if (tok !== R.token) return;
+    img.src = url; img.alt = "Page " + (p + 1);
+    await img.decode().catch(() => {});
+    if (tok !== R.token) return;
+    img.hidden = false; $("cload").hidden = true;
+    for (const q of [p + 1, p + 2, p - 1]) if (q >= 0 && q < d.pages) pageUrl(d, q);
   } catch (e) {
     if (tok !== R.token) return;
-    $("cload").textContent = "This page could not be shown. Showing its text instead.";
-    R.textMode = true; showPage();
+    $("cload").textContent = "This page could not load. Check your connection, or tap Text to read it.";
   }
 }
 $("back").addEventListener("click", closeReader);
@@ -444,19 +440,6 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeReader();
   if (e.key === "ArrowRight" || e.key === "ArrowDown" && e.altKey) $("next").click();
   if (e.key === "ArrowLeft") $("prev").click();
-});
-let rz; window.addEventListener("resize", () => { if ($("reader").hidden || R.textMode) return; clearTimeout(rz); rz = setTimeout(showPage, 250); });
-
-$("dl").addEventListener("click", async () => {
-  const d = R.d; const b = $("dl"); b.disabled = true; b.textContent = "Preparing…";
-  try {
-    if (!pdfBytes[d.id]) await getPdf(d);
-    const url = URL.createObjectURL(new Blob([pdfBytes[d.id]], { type: "application/pdf" }));
-    const a = el("a", { href: url, download: d.title.replace(/[\\/:*?"<>|]+/g, " ").trim() + ".pdf" });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } catch (e) { /* failed */ }
-  b.disabled = false; b.textContent = "Download";
 });
 
 async function unlockWith(key, remember) {
