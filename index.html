@@ -90,7 +90,9 @@ select { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 8px; 
 mark { background: var(--mark); color: var(--mark-ink); border-radius: 3px; padding: 0 2px }
 .more { font-size: 13px; color: var(--muted) }
 .empty { padding: 40px 8px; text-align: center; color: var(--muted) }
-footer { margin-top: 36px; color: var(--muted); font-size: 12.5px }
+footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line); padding-top: 14px }
+.credit { color: var(--muted); font-size: 12.5px; letter-spacing: .02em }
+.lock .credit { margin-top: 18px; font-size: 12px }
 
 /* Reader */
 .reader { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: flex; flex-direction: column }
@@ -125,6 +127,7 @@ canvas { display: block; width: 100%; height: auto }
     <input id="pw" type="password" autocomplete="current-password" aria-label="Password" required>
     <button class="btn primary" id="unlock" type="submit">Open library</button>
     <div class="err" id="pwerr" aria-live="polite"></div>
+    <p class="credit">Designed &amp; developed by M Taha Bawahir</p>
   </form>
 </div>
 
@@ -149,7 +152,7 @@ canvas { display: block; width: 100%; height: auto }
   <div id="note"></div>
   <div class="status" id="status" aria-live="polite">Loading library…</div>
   <div class="list" id="list"></div>
-  <footer><span id="foot"></span> · <button class="lockout" id="lockout" type="button">Lock on this device</button></footer>
+  <footer><div class="credit">Designed &amp; developed by M Taha Bawahir</div><div><span id="foot"></span> · <button class="lockout" id="lockout" type="button">Lock on this device</button></div></footer>
 </div>
 
 <div class="reader" id="reader" hidden>
