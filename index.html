@@ -196,7 +196,10 @@ function normMap(s) {
   }
   return { out, idx };
 }
-const norm = s => normMap(s).out;
+/* Fast version for whole pages (same result as normMap(s).out, using native regex replaces) */
+const DROPG = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200c\u200d]/g;
+const MAPG = new RegExp("[" + Object.keys(MAP).join("") + "]", "g");
+const norm = s => s.replace(DROPG, "").replace(MAPG, c => MAP[c]).toLowerCase().replace(/\s+/g, " ").trim();
 
 /* Everything under data/ is AES-GCM encrypted with a key derived from the password (PBKDF2-SHA256). */
 let KEY = null, LOCK = null;
@@ -228,16 +231,26 @@ function el(tag, props, ...kids) {
   return e;
 }
 
+/* Search text is loaded in the background, two files at a time, yielding between files
+   so that opening and reading a book is never blocked by it. */
+let textStarted = false;
 async function loadText() {
-  const docs = LIB.docs; let done = 0;
-  await Promise.all(docs.map(async d => {
-    try {
-      const pages = await getJSON("text/" + d.id, d.v);
-      TEXT[d.id] = pages; NTEXT[d.id] = pages.map(norm);
-    } catch (e) { TEXT[d.id] = []; NTEXT[d.id] = []; }
-    done++;
-    if (state.q) $("status").textContent = `Preparing search… ${done} of ${docs.length} files`;
-  }));
+  if (textStarted) return; textStarted = true;
+  const docs = LIB.docs.slice(); let done = 0;
+  const worker = async () => {
+    while (docs.length) {
+      const d = docs.shift();
+      try {
+        const pages = await getJSON("text/" + d.id, d.v);
+        await new Promise(r => setTimeout(r, 0));
+        TEXT[d.id] = pages; NTEXT[d.id] = pages.map(norm);
+      } catch (e) { TEXT[d.id] = TEXT[d.id] || []; NTEXT[d.id] = NTEXT[d.id] || []; }
+      done++;
+      if (state.q && !ready) $("status").textContent = `Preparing search… ${done} of ${LIB.docs.length} files`;
+      await new Promise(r => setTimeout(r, 30));
+    }
+  };
+  await Promise.all([worker(), worker()]);
   ready = true;
   if (state.q) render();
 }
@@ -375,6 +388,7 @@ function render() {
 }
 
 let t;
+$("q").addEventListener("focus", () => loadText());
 $("q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; render(); }, 180); });
 $("clear").addEventListener("click", () => { $("q").value = ""; state.q = ""; render(); $("q").focus(); });
 $("author").addEventListener("change", e => { state.author = e.target.value; saveFilters(); render(); });
@@ -427,7 +441,8 @@ async function showPage() {
     for (const q of [p + 1, p + 2, p - 1]) if (q >= 0 && q < d.pages) pageUrl(d, q);
   } catch (e) {
     if (tok !== R.token) return;
-    $("cload").textContent = "This page could not load. Check your connection, or tap Text to read it.";
+    $("cload").textContent = "This page could not load. Tap here to try again, or tap Text to read it.";
+    $("cload").onclick = () => { $("cload").onclick = null; showPage(); };
   }
 }
 $("back").addEventListener("click", closeReader);
@@ -447,11 +462,13 @@ async function unlockWith(key, remember) {
   try { LIB = await getJSON("library"); } catch (e) { KEY = null; return false; }
   if (remember) { try { const raw = await crypto.subtle.exportKey("raw", key); localStorage.setItem("lib-key-" + LOCK.salt, btoa(String.fromCharCode(...new Uint8Array(raw)))); } catch (e) {} }
   $("lock").hidden = true; $("app").hidden = false;
-  buildFilters(); render(); loadText();
+  buildFilters(); render(); setTimeout(loadText, 2500);
   return true;
 }
+let lockReady;
 async function start() {
-  try { LOCK = await (await fetch("data/lock.json", { cache: "no-cache" })).json(); }
+  lockReady = fetch("data/lock.json", { cache: "no-cache" }).then(r => r.json());
+  try { LOCK = await lockReady; }
   catch (e) { $("pwerr").textContent = "The library could not load. Check your connection and refresh."; return; }
   try {
     const saved = localStorage.getItem("lib-key-" + LOCK.salt);
@@ -466,6 +483,7 @@ $("lockform").addEventListener("submit", async e => {
   e.preventDefault();
   $("unlock").disabled = true; $("unlock").textContent = "Opening…"; $("pwerr").textContent = "";
   try {
+    if (!LOCK) LOCK = await lockReady;
     const ok = await unlockWith(await deriveKey($("pw").value), true);
     if (!ok) { $("pwerr").textContent = "That password is not right. Try again."; $("pw").select(); }
   } catch (err) { $("pwerr").textContent = "The library could not load. Check your connection and try again."; }
