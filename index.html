@@ -8,20 +8,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap">
 <style>
-/* Layout: one calm reading column; search on top, filters as chips, results as quiet rows; reader opens over the page */
+@font-face { font-family: "Kanz al Lulu"; src: url("fonts/kanz-al-lulu.woff2") format("woff2"); font-display: swap; }
+/* Layout: a cream manuscript page. Header sits in a keel-arch cartouche over a faint eight-point star lattice (Fatimid geometry); one reading column below. */
 :root {
-  --bg: #f4f6f4; --surface: #ffffff; --ink: #1b2523; --muted: #5d6a66; --line: #dce2de;
-  --accent: #1d5c50; --accent-ink: #ffffff; --accent-soft: #e2ede9; --mark: #f4e3a1; --mark-ink: #1b2523;
-  --ui: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-  --naskh: "Noto Naskh Arabic", "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, serif;
-  --r: 10px;
+  --bg: #f5ecdd; --surface: #fffaf1; --ink: #3a2a1d; --muted: #86705b; --line: #e3d3ba;
+  --accent: #8f6239; --accent-ink: #fffaf1; --accent-soft: #f0e2cb; --gold: #b88a4a; --mark: #f1d9a4; --mark-ink: #3a2a1d;
+  --band: #ead9bd; --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%239a6d3b%27%20stroke-opacity%3D%27.16%27%20stroke-width%3D%271%27%3E%3Crect%20x%3D%2718%27%20y%3D%2718%27%20width%3D%2720%27%20height%3D%2720%27/%3E%3Crect%20x%3D%2718%27%20y%3D%2718%27%20width%3D%2720%27%20height%3D%2720%27%20transform%3D%27rotate%2845%2028%2028%29%27/%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2728%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M0%2028h10M46%2028h10M28%200v10M28%2046v10M0%200l8%208M56%200l-8%208M0%2056l8-8M56%2056l-8-8%27/%3E%3C/g%3E%3C/svg%3E"); --rule: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%2712%27%20viewBox%3D%270%200%2024%2012%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23b88a4a%27%20stroke-width%3D%271%27%3E%3Cpath%20d%3D%27M0%206h4M20%206h4%27/%3E%3Cpath%20d%3D%27M12%201l5%205-5%205-5-5z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%276%27%20r%3D%271.4%27%20fill%3D%27%23b88a4a%27%20stroke%3D%27none%27/%3E%3C/g%3E%3C/svg%3E");
+  --ui: "Kanz al Lulu", "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --naskh: "Kanz al Lulu", "Noto Naskh Arabic", "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, serif;
+  --r: 12px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111715; --surface: #18201e; --ink: #e5ebe8; --muted: #99a7a2; --line: #283330;
-  --accent: #74c4af; --accent-ink: #0f1a17; --accent-soft: #1d302b; --mark: #5a4a17; --mark-ink: #fff6d8; color-scheme: dark } }
+  --bg: #1d1611; --surface: #281e17; --ink: #f2e6d3; --muted: #b39e86; --line: #3d2f24;
+  --accent: #d9ad73; --accent-ink: #24190f; --accent-soft: #3a2b1f; --gold: #c9a063; --mark: #6b5022; --mark-ink: #fff3db;
+  --band: #2c2119; --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d9ad73%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%271%27%3E%3Crect%20x%3D%2718%27%20y%3D%2718%27%20width%3D%2720%27%20height%3D%2720%27/%3E%3Crect%20x%3D%2718%27%20y%3D%2718%27%20width%3D%2720%27%20height%3D%2720%27%20transform%3D%27rotate%2845%2028%2028%29%27/%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2728%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M0%2028h10M46%2028h10M28%200v10M28%2046v10M0%200l8%208M56%200l-8%208M0%2056l8-8M56%2056l-8-8%27/%3E%3C/g%3E%3C/svg%3E"); --rule: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%2712%27%20viewBox%3D%270%200%2024%2012%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23a9844f%27%20stroke-width%3D%271%27%3E%3Cpath%20d%3D%27M0%206h4M20%206h4%27/%3E%3Cpath%20d%3D%27M12%201l5%205-5%205-5-5z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%276%27%20r%3D%271.4%27%20fill%3D%27%23a9844f%27%20stroke%3D%27none%27/%3E%3C/g%3E%3C/svg%3E"); color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #111715; --surface: #18201e; --ink: #e5ebe8; --muted: #99a7a2; --line: #283330;
-  --accent: #74c4af; --accent-ink: #0f1a17; --accent-soft: #1d302b; --mark: #5a4a17; --mark-ink: #fff6d8; color-scheme: dark }
+  --bg: #1d1611; --surface: #281e17; --ink: #f2e6d3; --muted: #b39e86; --line: #3d2f24;
+  --accent: #d9ad73; --accent-ink: #24190f; --accent-soft: #3a2b1f; --gold: #c9a063; --mark: #6b5022; --mark-ink: #fff3db;
+  --band: #2c2119; --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2756%27%20height%3D%2756%27%20viewBox%3D%270%200%2056%2056%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d9ad73%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%271%27%3E%3Crect%20x%3D%2718%27%20y%3D%2718%27%20width%3D%2720%27%20height%3D%2720%27/%3E%3Crect%20x%3D%2718%27%20y%3D%2718%27%20width%3D%2720%27%20height%3D%2720%27%20transform%3D%27rotate%2845%2028%2028%29%27/%3E%3Ccircle%20cx%3D%2728%27%20cy%3D%2728%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M0%2028h10M46%2028h10M28%200v10M28%2046v10M0%200l8%208M56%200l-8%208M0%2056l8-8M56%2056l-8-8%27/%3E%3C/g%3E%3C/svg%3E"); --rule: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%2712%27%20viewBox%3D%270%200%2024%2012%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23a9844f%27%20stroke-width%3D%271%27%3E%3Cpath%20d%3D%27M0%206h4M20%206h4%27/%3E%3Cpath%20d%3D%27M12%201l5%205-5%205-5-5z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%276%27%20r%3D%271.4%27%20fill%3D%27%23a9844f%27%20stroke%3D%27none%27/%3E%3C/g%3E%3C/svg%3E"); color-scheme: dark }
 
 * { box-sizing: border-box }
 html { -webkit-text-size-adjust: 100% }
@@ -116,13 +120,58 @@ footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; display: flex
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #5d6a66; font-size: 14px }
 .pagetext { max-width: 900px; margin: 12px auto 0; white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; overflow-wrap: anywhere }
 @media (max-width: 520px) { h1 { font-size: 26px } .bar .t { flex-basis: 100%; order: -1 } }
-@media (prefers-reduced-motion: no-preference) { .doc { animation: none } }
+
+/* Fatimid-inspired ornament: star lattice, keel arch, diamond rule */
+body { background-color: var(--bg); background-image: var(--pattern); background-size: 56px 56px; background-attachment: fixed }
+.wrap { background: var(--bg); box-shadow: 0 0 0 1px var(--line); min-height: 100vh; min-height: 100dvh }
+@media (min-width: 800px) { .wrap { margin-block: 24px; min-height: 0; border-radius: 4px } }
+.rule { height: 12px; background: var(--rule) repeat-x center; opacity: .9 }
+.crest { position: relative; text-align: center; padding: 34px 12px 18px; margin: 0 0 18px; display: block }
+.crest .arch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.crest .arch path { fill: var(--band); stroke: var(--gold); stroke-width: 1.2; vector-effect: non-scaling-stroke }
+.crest .arch path + path { fill: none; stroke-opacity: .55 }
+.crest h1 { position: relative; font-size: 40px; color: var(--ink); text-align: center }
+.crest h1 small { font-size: 13px; letter-spacing: .06em; color: var(--muted); margin-top: 6px }
+.crest .count { position: relative; margin-top: 8px; display: block; text-align: center }
+.crest + .rule { margin: -6px 0 20px }
+h1 { font-weight: 400 }
+.search input { border-color: var(--gold); border-width: 1px; box-shadow: 0 1px 0 var(--line), inset 0 1px 2px rgba(90, 60, 30, .06) }
+.chip { background: var(--surface); border-color: var(--line) }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+.list { border-top: 0; gap: 10px }
+.doc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; position: relative }
+.doc::before { content: ""; position: absolute; inset-inline-start: 0; top: 14px; bottom: 14px; width: 0; }
+.doc-title { color: var(--ink) }
+.doc-title:hover { color: var(--accent) }
+.hit:hover { background: var(--accent-soft) }
+.hit .pg { color: var(--accent) }
+.pill.sample { border-color: var(--gold); color: var(--accent) }
+footer { border-top: 0; text-align: center; align-items: center }
+footer::before { content: ""; display: block; width: 100%; height: 12px; background: var(--rule) repeat-x center; margin-bottom: 10px }
+.credit { font-size: 13px; color: var(--accent) }
+.lock { background-image: var(--pattern); background-size: 56px 56px }
+.lock form { background: var(--surface); border: 1px solid var(--gold); border-radius: 0 0 var(--r) var(--r); padding: 0 22px 22px; position: relative; margin-top: 70px; box-shadow: 0 10px 30px rgba(70, 45, 20, .12) }
+.lock .lock-arch { display: block; width: calc(100% + 46px); max-width: none; height: 70px; margin: -70px -23px 6px; overflow: visible }
+.lock .err:empty { min-height: 0; margin-block: -6px }
+.lock .lock-arch path { fill: var(--surface); stroke: var(--gold); stroke-width: 1.2; vector-effect: non-scaling-stroke }
+.lock .lock-arch path + path { fill: none; stroke-opacity: .5 }
+.lock h1 { font-size: 40px; margin-top: -18px }
+.lock .rule { margin: 2px 0 6px }
+.lock .credit { text-align: center; color: var(--accent) }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
+.bar { background: var(--surface); border-bottom: 1px solid var(--gold) }
+.found { border-color: var(--gold) }
+.found b { color: var(--accent) }
+.reader { background-color: var(--bg); background-image: var(--pattern); background-size: 56px 56px }
+.note { background: var(--accent-soft); border: 1px solid var(--line) }
 </style>
 </head>
 <body>
 <div class="lock" id="lock">
   <form id="lockform" autocomplete="on">
+    <svg class="lock-arch" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L0 26 C0 14 30 10 50 0 C70 10 100 14 100 26 L100 40"/><path d="M6 40 L6 27 C6 18 32 14 50 6 C68 14 94 18 94 27 L94 40"/></svg>
     <h1>جمع المواد</h1>
+    <div class="rule" aria-hidden="true"></div>
     <p>Enter the library password</p>
     <input id="pw" type="password" autocomplete="current-password" aria-label="Password" required>
     <button class="btn primary" id="unlock" type="submit">Open library</button>
@@ -132,10 +181,12 @@ footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; display: flex
 </div>
 
 <div class="wrap" id="app" hidden>
-  <header>
-    <h1>جمع المواد<small>Private library of books, PDFs, docs and bayanat</small></h1>
+  <header class="crest">
+    <svg class="arch" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M1 59 L1 30 C1 16 30 12 50 1 C70 12 99 16 99 30 L99 59 Z"/><path d="M5 59 L5 31 C5 19 32 15 50 6 C68 15 95 19 95 31 L95 59"/></svg>
+    <h1>جمع المواد<small>Private library of books, bayanat and documents</small></h1>
     <div class="count" id="count"></div>
   </header>
+  <div class="rule" aria-hidden="true"></div>
 
   <div class="search">
     <input id="q" type="text" enterkeyhint="search" dir="auto" autocomplete="off" placeholder="ابحث في الكتب… / Search inside every file" aria-label="Search">
@@ -165,6 +216,7 @@ footer { margin-top: 36px; color: var(--muted); font-size: 12.5px; display: flex
       <button class="btn" id="next" type="button" aria-label="Next page">›</button>
     </div>
     <button class="btn" id="mode" type="button">Text</button>
+    <button class="btn primary" id="dl" type="button">Download</button>
   </div>
   <div class="stage" id="stage">
     <div class="found" id="found" hidden></div>
@@ -412,6 +464,7 @@ function openReader(d, page, pq) {
   $("rtitle").textContent = d.title;
   $("ptotal").textContent = "/ " + d.pages;
   $("reader").hidden = false; document.body.style.overflow = "hidden";
+  if (!dlBusy) setDl();
   showPage();
 }
 function closeReader() { $("reader").hidden = true; document.body.style.overflow = ""; R.token++; }
@@ -450,6 +503,36 @@ $("prev").addEventListener("click", () => { if (R.page > 0) { R.page--; showPage
 $("next").addEventListener("click", () => { if (R.page < R.d.pages - 1) { R.page++; showPage(); } });
 $("pnum").addEventListener("change", e => { const n = parseInt(e.target.value, 10); if (n >= 1 && n <= R.d.pages) { R.page = n - 1; showPage(); } else e.target.value = R.page + 1; });
 $("mode").addEventListener("click", () => { R.textMode = !R.textMode; showPage(); });
+
+/* Download: fetch the encrypted PDF with progress, decrypt it, save it. */
+const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB";
+let dlBusy = false;
+$("dl").addEventListener("click", async () => {
+  if (dlBusy) return;
+  const d = R.d, b = $("dl"); dlBusy = true; b.disabled = true;
+  try {
+    const r = await fetch("data/pdf/" + d.id + ".bin?v=" + d.v);
+    if (!r.ok) throw new Error("fetch");
+    const total = +r.headers.get("content-length") || d.bytes || 0;
+    const reader = r.body.getReader(); const parts = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      parts.push(value); got += value.length;
+      b.textContent = total ? `Downloading ${Math.min(99, Math.round(got / total * 100))}%` : `Downloading ${mb(got)}`;
+    }
+    b.textContent = "Saving…";
+    const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+    const pdf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, KEY, buf.subarray(12));
+    const url = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+    const a = el("a", { href: url, download: d.title.replace(/[\\/:*?"<>|]+/g, " ").trim() + ".pdf" });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+    b.textContent = "Downloaded ✓";
+  } catch (e) { b.textContent = "Download failed, tap to retry"; }
+  b.disabled = false; dlBusy = false;
+  setTimeout(() => { if (!dlBusy) setDl(); }, 4000);
+});
+function setDl() { if (R.d) $("dl").textContent = "Download PDF" + (R.d.bytes ? " · " + mb(R.d.bytes) : ""); }
 document.addEventListener("keydown", e => {
   if ($("reader").hidden || e.target.tagName === "INPUT") return;
   if (e.key === "Escape") closeReader();
